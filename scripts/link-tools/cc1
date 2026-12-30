@@ -1,0 +1,12 @@
+#!/bin/bash
+# NVIDIA 26.11 uses -fpic on AArch64 for linkstub.c even with -fPIC.
+# Use the large GOT only for the compiler's own CUDA registration stub.
+args=("$@")
+for input in "$@"; do
+    if [[ $input == */compilers/include_acc/linkstub.c ]]; then
+        for i in "${!args[@]}"; do
+            if [[ ${args[$i]} == -fpic ]]; then args[$i]=-fPIC; fi
+        done
+    fi
+done
+exec /usr/libexec/gcc/aarch64-linux-gnu/13/cc1 "${args[@]}"

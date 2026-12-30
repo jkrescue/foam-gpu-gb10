@@ -1,0 +1,50 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -eo pipefail
+ulimit -c 0
+root=/opt/foam
+export WM_PROJECT=OpenFOAM WM_PROJECT_VERSION=v2612 WM_OPTIONS=linuxARM64Nvidia-gpuDPInt32Opt-gb10
+export WM_PROJECT_DIR="$root/OpenFOAM-v2612" FOAM_API=2612
+export FOAM_APPBIN="$WM_PROJECT_DIR/platforms/$WM_OPTIONS/bin" FOAM_LIBBIN="$WM_PROJECT_DIR/platforms/$WM_OPTIONS/lib"
+export FOAM_ETC="$WM_PROJECT_DIR/etc" FOAM_TUTORIALS="$WM_PROJECT_DIR/tutorials"
+export WM_MPLIB=SYSTEMOPENMPI FOAM_MPI=sys-openmpi WM_PRECISION_OPTION=DP WM_LABEL_SIZE=32
+export NVCOMPILER_ACC_UNIFIED_ALLOC_MODE=system
+export LD_LIBRARY_PATH="$FOAM_LIBBIN/$FOAM_MPI:$FOAM_LIBBIN:$FOAM_LIBBIN/dummy:$root/toolchain/Linux_aarch64/26.11/compilers/lib:/usr/local/cuda/lib64:${LD_LIBRARY_PATH:-/usr/local/nvidia/lib64}"
+export PATH="$FOAM_APPBIN:$WM_PROJECT_DIR/bin:$PATH"
+export HOME="$(mktemp -d /tmp/cfd.XXXXXXXX)"
+export USER="$(id -un 2>/dev/null || echo runner)"
+export LOGNAME="$USER"
+export WM_PROJECT_USER_DIR="$HOME/user" FOAM_RUN="$PWD"
+if ! getent passwd "$(id -u)" >/dev/null; then
+    export NSS_WRAPPER_PASSWD="$HOME/passwd" NSS_WRAPPER_GROUP="$HOME/group"
+    cp /etc/passwd "$NSS_WRAPPER_PASSWD"
+    cp /etc/group "$NSS_WRAPPER_GROUP"
+    printf 'runner:x:%s:%s::%s:/bin/bash\n' "$(id -u)" "$(id -g)" "$HOME" >> "$NSS_WRAPPER_PASSWD"
+    printf 'runner:x:%s:\n' "$(id -g)" >> "$NSS_WRAPPER_GROUP"
+    export LD_PRELOAD=/usr/lib/aarch64-linux-gnu/libnss_wrapper.so
+fi
+set -u
+case "${1:---help}" in
+    --version) echo 'v2612 · linux/arm64 · GB10 sm_121 · DP Int32 · community build';;
+    --list) find "$FOAM_APPBIN" -type f -executable -printf '%f\n' | LC_ALL=C sort;;
+    --licenses) cat "$root/src/NOTICE.md";;
+    --help|-h)
+        echo 'foam-gpu-gb10 · unofficial v2612 build for GB10'
+        echo 'Options: --version | --list | --check | --licenses | --shell'
+        echo 'Examples: blockMesh | simpleFoam -case /work | checkMesh'
+        echo 'Use --gpus all. Mount a separate writable case at /work.'
+        echo 'NVIDIA runtime terms: /opt/foam/src/NOTICE.md'
+        ;;
+    *)
+        if [[ ! -c /dev/nvidiactl ]] || ! nvidia-smi --query-gpu=compute_cap --format=csv,noheader | grep -x '12.1' >/dev/null; then
+            echo 'GB10 GPU not visible. Use --gpus all on a GB10 host with NVIDIA Container Toolkit.' >&2
+            exit 69
+        fi
+        case "$1" in
+            --check) exec "$root/validate";;
+            --shell) exec /bin/bash --noprofile --norc;;
+            *) name="$1"; shift
+               [[ "$name" != */* && -f "$FOAM_APPBIN/$name" && -x "$FOAM_APPBIN/$name" ]] || { echo "Unknown application: $name" >&2; exit 127; }
+               exec "$FOAM_APPBIN/$name" "$@";;
+        esac;;
+esac

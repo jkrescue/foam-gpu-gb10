@@ -1,0 +1,32 @@
+#!/bin/bash
+# SPDX-License-Identifier: GPL-3.0-or-later
+set -euo pipefail
+tmp=$(mktemp -d /tmp/check.XXXXXXXX)
+trap 'rm -rf -- "$tmp"' EXIT
+run() {
+    local app=$1
+    timeout 240 "$FOAM_APPBIN/$app" > "$tmp/$app.log" 2>&1 || { tail -50 "$tmp/$app.log" >&2; return 1; }
+    grep -q '^End$' "$tmp/$app.log"
+}
+nvidia-smi --query-gpu=name,driver_version,compute_cap --format=csv
+cp -r "$FOAM_TUTORIALS/incompressible/simpleFoam/pitzDaily" "$tmp/step"
+cd "$tmp/step"
+sed -i '/#includeFunc streamlines/d' system/controlDict
+sed -i -E 's/(smoother[[:space:]]+)GaussSeidel;/\1twoStageGaussSeidel;/' system/fvSolution
+grep -q twoStageGaussSeidel system/fvSolution
+run blockMesh
+run checkMesh
+grep 'Mesh OK' "$tmp/checkMesh.log"
+run simpleFoam
+grep 'SIMPLE solution converged' "$tmp/simpleFoam.log"
+cp -r "$FOAM_TUTORIALS/incompressible/icoFoam/cavity/cavity" "$tmp/cavity"
+cd "$tmp/cavity"
+sed -i 's/(20 20 1)/(64 64 1)/' system/blockMeshDict
+sed -i -E 's/^endTime .*/endTime 0.004;/;s/^deltaT .*/deltaT 0.001;/;s/^writeInterval .*/writeInterval 4;/' system/controlDict
+run blockMesh
+run checkMesh
+grep 'Mesh OK' "$tmp/checkMesh.log"
+run icoFoam
+grep '^Time = 0.004$' "$tmp/icoFoam.log"
+for var in U p phi; do test -s "0.004/$var"; done
+echo 'PASS: simpleFoam and icoFoam'

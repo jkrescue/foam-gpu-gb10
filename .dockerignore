@@ -1,0 +1,12 @@
+**
+!Dockerfile
+!BUILD.md
+!.dockerignore
+!docker/
+!docker/**
+!scripts/
+!scripts/**
+!LICENSE
+!NOTICE.md
+!payload/
+!payload/**

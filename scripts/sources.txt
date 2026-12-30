@@ -1,0 +1,2 @@
+https://sourceforge.net/projects/openfoam/files/v2612/OpenFOAM-v2612.tgz/download
+https://developer.download.nvidia.com/hpc-sdk/ubuntu/arm64/nvhpc-26-11_26.11-0_arm64.deb

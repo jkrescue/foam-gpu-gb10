@@ -1,0 +1,5 @@
+--- old
++++ gb10
+@@ -5 +5 @@
+-c++DEVICE  := -stdpar=gpu -gpu=cc90,mem:unified,managed -DFOAM_OFFLOAD -DCCCL_DISABLE_EXCEPTIONS
++c++DEVICE  := -stdpar=gpu -gpu=cc121,mem:unified,managed -DFOAM_OFFLOAD -DCCCL_DISABLE_EXCEPTIONS
