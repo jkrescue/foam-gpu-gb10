@@ -11,7 +11,7 @@ def valid(test, reason):
 def summarize(path):
     with path.open() as inp:
         rows=list(csv.DictReader(inp))
-    print('| Cells | CPU x1 (s) | CPU x4 (s) | GPU (s) | CPU x1 / GPU | CPU x4 / GPU |')
+    print('| Cells | 1 CPU core (s) | 4 CPU cores (s) | 1 GPU + 1 host CPU core (s) | Speedup vs 1 CPU core | Speedup vs 4 CPU cores |')
     print('| ---: | ---: | ---: | ---: | ---: | ---: |')
     for n in sorted({int(row["width"]) for row in rows}):
         sels=[r for r in rows if int(r["width"])==n]

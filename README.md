@@ -14,15 +14,15 @@ docker run --rm --gpus all jkres/foam-gpu-gb10:v2612-r1 --check
 
 The first run downloads the image. Both example cases run in temporary directories inside the container. Look for `PASS: simpleFoam and icoFoam`. No local case or SDK is required. The tests also work offline after the image has been pulled.
 
-## CPU vs GPU on DGX Spark
+## CPU vs single-GPU performance on DGX Spark
 
 **At one million cells, GPU offload took 42.70 s versus 85.08 s on one CPU core and 25.15 s on four.** Four CPU ranks won all three comparisons with partitions prepared.
 
-GPU means one GB10 GPU device plus one Cortex-X925 host core. CPU1 uses one X925 and CPU4 uses four X925 cores with one MPI rank per core. We have not measured the best full-node CPU performance.
+The **single-GPU** configuration uses one integrated GB10 GPU device and one Cortex-X925 host CPU core. The CPU baselines use one X925 core in serial or four X925 cores with one MPI rank per core. The measurements cover one DGX Spark. Multi-GPU scaling and the fastest full-node CPU configuration remain untested.
 
 ### Fixed cavity, four time steps
 
-| Cells | CPU1 | CPU4 | GPU + host | vs CPU1 | vs CPU4 |
+| Cells | 1 CPU core | 4 CPU cores | 1 GPU + 1 host CPU core | Speedup vs 1 CPU core | Speedup vs 4 CPU cores |
 | ---: | ---: | ---: | ---: | ---: | ---: |
 | 102,400 | 1.312 s | 0.985 s | 2.424 s | 0.541× | 0.406× |
 | 495,616 | 13.646 s | 8.236 s | 9.496 s | 1.437× | 0.867× |
@@ -38,7 +38,7 @@ Compare rows within each study. Time steps, pressure algorithms, tolerances and 
 
 **The CPU build was faster on both small cases.** Both versions used the same single Cortex-X925 core. The GPU build also used the integrated NVIDIA GB10 GPU. Native OpenCFD v2612 `icoFoam`, 100 steps, one warm-up then six measured runs per build. The table shows median elapsed time from launch to exit.
 
-| Case | Cells | CPU build | GPU build | Speedup |
+| Case | Cells | 1 CPU core | 1 GPU + 1 host CPU core | GPU speedup |
 | --- | ---: | ---: | ---: | ---: |
 | Square cavity | 4,096 | 1.051 s | 3.821 s | 0.275× |
 | Clipped cavity | 12,096 | 6.027 s | 10.167 s | 0.593× |

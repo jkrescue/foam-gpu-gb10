@@ -202,7 +202,7 @@ def main():
     cli.add_argument("out", type=Path)
     cli.add_argument("size", type=int, choices=SIZES)
     cli.add_argument("--prepared",action="store_true",help="Use an already prepared mesh")
-    cli.add_argument("--cores", type=int, nargs=4, help="CPU IDs in MPI rank order. First also runs CPU1 and the GPU host.")
+    cli.add_argument("--cores", type=int, nargs=4, help="CPU IDs in MPI rank order. The first core hosts the serial CPU and single-GPU runs.")
     args=cli.parse_args()
     CORES[:] = args.cores or ([5,6,7,8] if args.size in (320,704) else [9,8,7,6])
     require(len(set(CORES)) == 4 and set(CORES) <= os.sched_getaffinity(0), "need four distinct available cores")

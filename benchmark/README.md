@@ -1,13 +1,13 @@
-# One CPU core vs GPU offload on DGX Spark
+# One CPU core vs single-GPU offload on DGX Spark
 
-**Other study** · [Four-step mesh sweep with CPU1, CPU4 and one GPU](SCALING.md) · [中文评测](SCALING.zh-CN.md)
+**Other study** · [Four-step mesh sweep with 1 CPU core, 4 CPU cores and 1 GPU](SCALING.md) · [中文评测](SCALING.zh-CN.md)
 
 The 100-step study below uses different numerical settings. Keep the two timing tables separate.
 
 **OpenCFD v2612 · native Linux ARM64 · 30 December 2026**
 The CPU build was faster in all six measured pairs on both small cases. The GPU build also took longer when both processes could schedule on ten performance cores. For these exact short runs, use the CPU build.
 
-| Case | Cells | CPU build | GPU build | Speedup |
+| Case | Cells | 1 CPU core | 1 GPU + 1 host CPU core | GPU speedup |
 | --- | ---: | ---: | ---: | ---: |
 | Square cavity | 4,096 | 1.051 [1.049, 1.062] | 3.821 [3.799, 3.860] | 0.275× |
 | Clipped cavity | 12,096 | 6.027 [6.022, 6.038] | 10.167 [10.031, 10.229] | 0.593× |
@@ -24,7 +24,7 @@ Times are whole-process seconds. Brackets show the minimum and maximum over six 
 
 ## Does pinning affect the comparison?
 
-| Case | Cells | CPU build | GPU build | Speedup |
+| Case | Cells | Serial CPU process | 1 GPU + host process | GPU speedup |
 | --- | ---: | ---: | ---: | ---: |
 | Square cavity | 4,096 | 1.040 [1.033, 1.049] | 3.824 [3.738, 3.963] | 0.272× |
 | Clipped cavity | 12,096 | 6.013 [6.012, 6.020] | 10.116 [10.025, 10.278] | 0.594× |
