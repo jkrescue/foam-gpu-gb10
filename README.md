@@ -16,6 +16,26 @@ The first run downloads the image. Both example cases run in temporary directori
 
 ## CPU vs GPU on DGX Spark
 
+**At one million cells, GPU offload took 42.70 s versus 85.08 s on one CPU core and 25.15 s on four.** Four CPU ranks won all three comparisons with partitions prepared.
+
+GPU means one GB10 GPU device plus one Cortex-X925 host core. CPU1 uses one X925 and CPU4 uses four X925 cores with one MPI rank per core. We have not measured the best full-node CPU performance.
+
+### Fixed cavity, four time steps
+
+| Cells | CPU1 | CPU4 | GPU + host | vs CPU1 | vs CPU4 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 102,400 | 1.312 s | 0.985 s | 2.424 s | 0.541× | 0.406× |
+| 495,616 | 13.646 s | 8.236 s | 9.496 s | 1.437× | 0.867× |
+| 1,000,000 | 85.079 s | 25.149 s | 42.700 s | 1.992× | 0.589× |
+
+Speedup is the CPU median divided by the GPU median. Above 1× favors GPU offload. One warm-up per configuration, three timed rounds in rotating order. Timings include process launch, MPI startup where applicable and final output. Mesh preparation and partitioning are separate. The 5,017,600-cell CPU warm-up missed the pressure tolerance, so no speedup is reported.
+
+[Protocol, ranges, partition costs and exclusions](benchmark/SCALING.md) · [36 run records](benchmark/scale.csv) · [Residuals](benchmark/scale_residuals.csv) · [Recompute](benchmark/scale_summary.py)
+
+### Separate small cases, 100 steps
+
+Compare rows within each study. Time steps, pressure algorithms, tolerances and output formats differ between studies.
+
 **The CPU build was faster on both small cases.** Both versions used the same single Cortex-X925 core. The GPU build also used the integrated NVIDIA GB10 GPU. Native OpenCFD v2612 `icoFoam`, 100 steps, one warm-up then six measured runs per build. The table shows median elapsed time from launch to exit.
 
 | Case | Cells | CPU build | GPU build | Speedup |
@@ -23,7 +43,7 @@ The first run downloads the image. Both example cases run in temporary directori
 | Square cavity | 4,096 | 1.051 s | 3.821 s | 0.275× |
 | Clipped cavity | 12,096 | 6.027 s | 10.167 s | 0.593× |
 
-Speedup is CPU time divided by GPU time. Below 1× means the GPU build took longer. The results cover two small meshes and one serial solver process. Larger cases and MPI runs need separate tests. [Method, field agreement, scheduling check and raw data](benchmark/README.md).
+Speedup is CPU time divided by GPU time. Below 1× means the GPU build took longer. The results cover two small meshes and one serial solver process. The four-step study above covers larger meshes and four CPU ranks. [Method, field agreement, scheduling check and raw data](benchmark/README.md).
 
 ## Run your own case
 
@@ -53,7 +73,7 @@ If the case uses a blockMesh dictionary and has no mesh, run `foamgb blockMesh` 
 - The bundled pitzDaily check uses 12,225 cells, disables streamlines and switches the pressure smoother to `twoStageGaussSeidel`. On the test machine `simpleFoam` reported convergence after 278 iterations. Early turbulence bounding messages occurred. Other systems may take a different number of iterations.
 - The cavity check runs four `icoFoam` steps with 4,096 cells and verifies output fields at time 0.004. See the [exact test script](https://github.com/jkrescue/foam-gpu-gb10/blob/main/docker/validate).
 - GPU kernels were observed in separate Nsight Systems traces of the native GB10 build. Only supported operations run on the GPU. The self-test verifies GPU visibility and solver completion. It does not measure acceleration or validate physical accuracy.
-- Validation covers these examples and the two small serial benchmark cases above. Other applications, larger meshes, MPI, older dictionaries and custom models need separate checks. No compiler is bundled for runtime compilation such as `coded` boundary conditions or `#codeStream`. This build targets GB10 only.
+- The four-rank MPI timings use a native CPU build. Other applications, multi-GPU runs, production meshes, older dictionaries and custom models need separate checks. No compiler is bundled for runtime compilation such as `coded` boundary conditions or `#codeStream`. This build targets GB10 only.
 
 ## Troubleshooting
 

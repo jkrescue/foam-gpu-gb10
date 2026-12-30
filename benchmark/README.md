@@ -1,5 +1,9 @@
 # One CPU core vs GPU offload on DGX Spark
 
+**Other study** · [Four-step mesh sweep with CPU1, CPU4 and one GPU](SCALING.md) · [中文评测](SCALING.zh-CN.md)
+
+The 100-step study below uses different numerical settings. Keep the two timing tables separate.
+
 **OpenCFD v2612 · native Linux ARM64 · 30 December 2026**
 The CPU build was faster in all six measured pairs on both small cases. The GPU build also took longer when both processes could schedule on ten performance cores. For these exact short runs, use the CPU build.
 
