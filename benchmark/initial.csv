@@ -1,0 +1,9 @@
+case,pair,U_rel_L2,p_rel_L2,cpu_iters,gpu_iters,state
+cavity,0,1.083318174e-15,3.505523877e-13,15020,15020,excluded-defaults
+cavity,1,1.083318174e-15,3.505523877e-13,15020,15020,excluded-defaults
+cavity,2,1.083318174e-15,3.505523877e-13,15020,15020,excluded-defaults
+cavity,3,1.083318174e-15,3.505523877e-13,15020,15020,excluded-defaults
+cavity,4,1.083318174e-15,3.505523877e-13,15020,15020,excluded-defaults
+cavity,5,1.083318174e-15,3.505523877e-13,15020,15020,excluded-defaults
+cavity,6,1.083318174e-15,3.505523877e-13,15020,15020,excluded-defaults
+cavityClipped,0,6.488991267e-07,1.317590071e-04,31473,31516,failed-pressure-warmup

@@ -1,0 +1,3 @@
+case,steps,cuda_kernel_instances,summed_kernel_ns
+cavity,100,243062,533370304
+cavityClipped,100,435135,1302205984
